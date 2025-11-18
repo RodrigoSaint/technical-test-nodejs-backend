@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { logger } from "hono/logger";
 import { serve } from "@hono/node-server";
 import { customerRouter } from "./routes/customer.routes";
+import { agentRouter } from "./routes/agent.routes";
 import { validateEnvVariables } from "./utils/dependencies";
 
 validateEnvVariables();
@@ -14,6 +15,7 @@ app.use(logger());
 app.get("/healthcheck", (c) => c.text("OK"));
 
 app.route("/customers", customerRouter);
+app.route("/agents", agentRouter);
 
 serve(
 	{
