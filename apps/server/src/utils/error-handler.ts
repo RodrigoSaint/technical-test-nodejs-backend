@@ -1,5 +1,5 @@
 import type { Context, Next } from "hono";
-import { NotFoundError } from "../errors/app-errors.js";
+import { NotFoundError } from "../errors/app-errors";
 
 export const errorHandler = async (c: Context, next: Next) => {
 	try {

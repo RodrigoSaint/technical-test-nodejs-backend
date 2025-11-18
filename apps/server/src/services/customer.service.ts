@@ -1,9 +1,9 @@
-import { CustomerRepository } from "../repositories/customer.repository.js";
+import { CustomerRepository } from "../repositories/customer.repository";
 import type {
 	CreateCustomerInput,
 	UpdateCustomerInput,
-} from "../validators/customer.js";
-import { NotFoundError } from "../errors/app-errors.js";
+} from "../validators/customer";
+import { NotFoundError } from "../errors/app-errors";
 
 export class CustomerService {
 	constructor(private readonly customerRepository: CustomerRepository) {}

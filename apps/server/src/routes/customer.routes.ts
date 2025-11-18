@@ -1,13 +1,13 @@
 import { Hono } from "hono";
 import { zValidator } from "@hono/zod-validator";
-import { CustomerService } from "../services/customer.service.js";
-import { CustomerRepository } from "../repositories/customer.repository.js";
+import { CustomerService } from "../services/customer.service";
+import { CustomerRepository } from "../repositories/customer.repository";
 import {
 	createCustomerSchema,
 	updateCustomerSchema,
 	customerParamSchema,
-} from "../validators/customer.js";
-import { errorHandler } from "../utils/error-handler.js";
+} from "../validators/customer";
+import { errorHandler } from "../utils/error-handler";
 
 const customerRouter = new Hono();
 const customerRepository = new CustomerRepository();

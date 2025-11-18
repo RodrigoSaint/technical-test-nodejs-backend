@@ -1,7 +1,7 @@
 import { db } from "@techinical-test-nodejs-backend/db";
 import { customerTable } from "@techinical-test-nodejs-backend/db/schema";
 import { eq } from "drizzle-orm";
-import type { CreateCustomerInput, UpdateCustomerInput } from "../validators/customer.js";
+import type { CreateCustomerInput, UpdateCustomerInput } from "../validators/customer";
 
 export class CustomerRepository {
 	async findAll() {
