@@ -10,11 +10,11 @@ export default defineConfig({
 	out: "./src/migrations",
 	dialect: "postgresql",
 	dbCredentials: {
-		host: "localhost",
-		port: 5432,
-		database: "test_db",
-		user:"test_user",
-		password: "test_pass",
+		host: process.env.DB_HOST,
+		port: parseInt(process.env.DB_PORT),
+		database: process.env.DB_NAME,
+		user: process.env.DB_USER,
+		password: process.env.DB_PASS,
 		ssl: false
 	},
 });

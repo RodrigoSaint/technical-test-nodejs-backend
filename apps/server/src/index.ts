@@ -2,6 +2,7 @@ import "dotenv/config";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { logger } from "hono/logger";
+import { customerRouter } from "./routes/customer.routes.js";
 
 const app = new Hono();
 
@@ -10,13 +11,15 @@ app.use(
 	"/*",
 	cors({
 		origin: process.env.CORS_ORIGIN || "",
-		allowMethods: ["GET", "POST", "OPTIONS"],
+		allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
 	}),
 );
 
 app.get("/", (c) => {
 	return c.text("OK");
 });
+
+app.route("/customers", customerRouter);
 
 import { serve } from "@hono/node-server";
 
