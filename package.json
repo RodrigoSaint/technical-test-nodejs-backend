@@ -16,7 +16,8 @@
     "db:push": "turbo -F @techinical-test-nodejs-backend/db db:push",
     "db:studio": "turbo -F @techinical-test-nodejs-backend/db db:studio",
     "db:generate": "turbo -F @techinical-test-nodejs-backend/db db:generate",
-    "db:migrate": "turbo -F @techinical-test-nodejs-backend/db db:migrate"
+    "db:migrate": "turbo -F @techinical-test-nodejs-backend/db db:migrate",
+    "db:seed": "turbo -F @techinical-test-nodejs-backend/db db:seed"
   },
   "dependencies": {
     "dotenv": "^17.2.2",

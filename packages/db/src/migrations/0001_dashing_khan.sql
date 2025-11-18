@@ -1,0 +1,17 @@
+-- Custom SQL migration file, put your code below! --
+INSERT INTO Customer (name, email) VALUES
+('Alice Wonderland', 'alice@example.com'),
+('Bob Builder', 'bob@example.com'),
+('Charlie Test', 'charlie@test.com');
+-- Insert sample addresses (linked to customers)
+INSERT INTO Address (customer_id, type, street, city, zip, country) VALUES
+(1, 'billing', '123 Apple St', 'Wonderland', '10001', 'Fantasy'),
+(1, 'shipping', '123 Apple St', 'Wonderland', '10001', 'Fantasy'),
+(2, 'billing', '500 Construction Ave', 'Buildtown', '20002', 'USA'),
+(3, 'billing', '42 Test Lane', 'Testville', '30003', 'USA'),
+(3, 'shipping', '43 Test Lane', 'Testville', '30003', 'USA');
+-- Insert sample orders (linked to customers)
+INSERT INTO Orders (customer_id, order_date, total_amount) VALUES
+(1, '2024-05-01', 150.00),
+(1, '2024-06-15', 250.00),
+(2, '2024-07-20', 99.99);
