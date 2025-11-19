@@ -10,6 +10,10 @@
     "dev": "turbo dev",
     "build": "turbo build",
     "check-types": "turbo check-types",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "dev:native": "turbo -F native dev",
     "dev:web": "turbo -F web dev",
     "dev:server": "turbo -F server dev",
@@ -29,8 +33,10 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.11",
+    "@vitest/ui": "^4.0.10",
     "tsdown": "^0.15.5",
-    "turbo": "^2.5.4"
+    "turbo": "^2.5.4",
+    "vitest": "^4.0.10"
   },
   "packageManager": "npm@11.6.2"
 }
