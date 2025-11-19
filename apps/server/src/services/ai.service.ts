@@ -24,4 +24,20 @@ export class AiService {
 
         return result.choices[0]?.message
     }
+
+    async streamMessage(message: string) {
+        const stream = await this.client.chat.completions.create({
+            "model": "meta-llama/Llama-3.3-70B-Instruct",
+            "temperature": 0,
+            "messages": [
+                {
+                    role: "user",
+                    content: [{ text: message, type: "text" }]
+                }
+            ],
+            "stream": true,
+        });
+
+        return stream;
+    }
 }
