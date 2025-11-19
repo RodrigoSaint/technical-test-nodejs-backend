@@ -12,6 +12,8 @@
   "dependencies": {
     "@hono/node-server": "^1.14.4",
     "@hono/zod-validator": "^0.7.4",
+    "@langchain/core": "^1.0.6",
+    "@langchain/langgraph": "^1.0.2",
     "@techinical-test-nodejs-backend/db": "*",
     "dotenv": "^17.2.2",
     "hono": "^4.8.2",

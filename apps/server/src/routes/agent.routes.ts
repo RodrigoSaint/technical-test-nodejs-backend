@@ -1,8 +1,6 @@
 import { Hono } from "hono";
-import { zValidator } from "@hono/zod-validator";
 import { randomUUID } from "crypto";
 import { AiService } from "../services/ai.service";
-import { agentQuerySchema } from "../validators/agent";
 import type { NodeWebSocket } from "@hono/node-ws";
 import type { WSContext } from "hono/ws";
 
@@ -10,16 +8,6 @@ const agentRouter = new Hono();
 const aiService = new AiService();
 
 const connectionIds = new WeakMap<WSContext, string>();
-
-agentRouter.post(
-	"/query",
-	zValidator("json", agentQuerySchema),
-	async (c) => {
-		const { message } = c.req.valid("json");
-		const response = await aiService.sendMessage(message);
-		return c.json({ response });
-	},
-);
 
 const setAgentWebSocket = (
 	app: Hono,
@@ -35,19 +23,34 @@ const setAgentWebSocket = (
 			},
 			onMessage: async (event, ws) => {
 				const connectionId = connectionIds.get(ws);
-				console.log(`Message from ${connectionId}:`, event.data.toString().substring(0, 50));
+				console.log(
+					`Message from ${connectionId}:`,
+					event.data.toString().substring(0, 50),
+				);
 
 				try {
 					const message = event.data.toString();
-					const stream = await aiService.streamMessage(message);
+					const stream = await aiService.stream(
+						message,
+						connectionId!,
+					);
 
-					for await (const chunk of stream) {
-						const content = chunk.choices[0]?.delta?.content;
-						if (content) {
-							ws.send(
-								JSON.stringify({ type: "answerChunk", content }),
-							);
+					for await (const event of stream) {
+						const content = event.data?.chunk?.content;
+						if (
+							event.event !== "on_chat_model_stream" || !content
+						) {
+							continue;
 						}
+
+						ws.send(
+							JSON.stringify({
+								type: "answerChunk",
+								content: typeof content === "string"
+									? content
+									: JSON.stringify(content),
+							}),
+						);
 					}
 
 					ws.send(JSON.stringify({ type: "answerComplete" }));
