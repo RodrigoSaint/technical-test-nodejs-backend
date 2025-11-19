@@ -4,12 +4,7 @@ import type {
 	UpdateCustomerInput,
 } from "../validators/customer";
 import { NotFoundError } from "../errors/app-errors";
-import {
-	getAllToolsMetadata,
-	getToolMetadata,
-	RegisterTool,
-	type ToolMetadata,
-} from "@/utils/register-tool";
+import { RegisterTool } from "@/utils/register-tool";
 import {
 	createCustomerSchema,
 	customerParamSchema,
@@ -68,22 +63,5 @@ export class CustomerService {
 
 		if (!customer) throw new NotFoundError("Customer not found");
 		return customer;
-	}
-
-	/**
-	 * Gets metadata for a specific tool/method by name
-	 * @param methodName The name of the method to get metadata for
-	 * @returns ToolMetadata or undefined if not found
-	 */
-	static getToolMetadata(methodName: string): ToolMetadata | undefined {
-		return getToolMetadata(CustomerService, methodName);
-	}
-
-	/**
-	 * Gets metadata for all registered tools/methods
-	 * @returns Array of ToolMetadata for all decorated methods
-	 */
-	static getAllToolsMetadata(): ToolMetadata[] {
-		return getAllToolsMetadata(CustomerService);
 	}
 }
