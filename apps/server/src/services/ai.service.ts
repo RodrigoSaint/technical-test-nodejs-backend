@@ -3,11 +3,33 @@ import { StateGraph, MessagesAnnotation, START, END, MemorySaver } from "@langch
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { DynamicStructuredTool } from "@langchain/core/tools";
 import { getAllToolsMetadata } from "../utils/register-tool";
+import { SystemMessage } from "@langchain/core/messages";
 
 export class AiService {
     model: ChatOpenAI;
     // TODO: Handle types
     graph;
+
+    private readonly systemMessage = `
+You are an AI agent specialized in helping users find and manage customer data.
+
+The system contains:
+- **Customers**: Customer records with name and email
+- **Addresses**: Customer addresses with type, street, city, zip code, and country
+- **Orders**: Customer orders with order date and total amount
+
+You have access to tools to query and manage customer data. Use these tools ONLY when:
+- The user asks to retrieve, find, or search for customer information
+- The user asks to create, update, or delete customer records
+- You need actual data from the database to answer the question
+
+Do NOT use tools when:
+- Answering general questions about what the system can do
+- The user is just greeting you or having a casual conversation
+- You can answer based on the system description above
+
+Be helpful, polite and concise. When you need data, use the appropriate tools. When you don't need data, just respond directly.
+`;
 
     constructor(services: any[]) {
         this.model = new ChatOpenAI({
@@ -65,18 +87,31 @@ export class AiService {
         const messages = state.messages;
         const lastMessage = messages.at(-1);
 
-        // If the LLM makes a tool call, then perform an action
-        if (lastMessage && "tool_calls" in lastMessage && Array.isArray(lastMessage.tool_calls) && lastMessage.tool_calls.length > 0) {
+        const isAgentCallingTools = lastMessage && "tool_calls" in lastMessage && Array.isArray(lastMessage.tool_calls) && lastMessage.tool_calls.length > 0
+
+        if (isAgentCallingTools) {
             return "toolNode";
         }
+
+        console.log('No tool calls, ending conversation turn');
         return "__end__";
     }
 
 
     private async sendMessageToLLM(state: typeof MessagesAnnotation.State) {
-        console.log(`Invoking LLM with ${state.messages.length} messages`);
-        const response = await this.model.invoke(state.messages);
-        console.log(`LLM response:`, response.content ? 'has content' : 'no content', response.tool_calls?.length ? `${response.tool_calls.length} tool calls` : 'no tool calls');
+        let messages = state.messages;
+        const hasSystemMessage = messages.some(msg => SystemMessage.isInstance(msg));
+
+        if (!hasSystemMessage) {
+            console.log('Adding system message to conversation');
+            messages = [
+                { role: "system", content: this.systemMessage } as any,
+                ...messages
+            ];
+        }
+
+        const response = await this.model.invoke(messages);
+
         return { messages: [response] };
     }
 }
