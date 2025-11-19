@@ -100,17 +100,12 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
 
 
     private async sendMessageToLLM(state: typeof MessagesAnnotation.State) {
-        let messages = state.messages;
+ 
 
-        if (messages.length === 0) {
-            console.log('Adding system message to conversation');
-            messages = [
-                { role: "system", content: this.systemMessage } as any,
-                ...messages
-            ];
-        }
-
-        const response = await this.model.invoke(messages);
+        const response = await this.model.invoke([
+                new SystemMessage(this.systemMessage),
+                ...state.messages
+            ]);
 
         return { messages: [response] };
     }
