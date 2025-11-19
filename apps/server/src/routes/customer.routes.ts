@@ -25,7 +25,7 @@ customerRouter.get(
 	zValidator("param", customerParamSchema),
 	async (c) => {
 		const { id } = c.req.valid("param");
-		const customer = await customerService.getCustomerById(id);
+		const customer = await customerService.getCustomerById({ id });
 		return c.json(customer);
 	}
 );
@@ -47,7 +47,7 @@ customerRouter.patch(
 	async (c) => {
 		const { id } = c.req.valid("param");
 		const validatedData = c.req.valid("json");
-		const customer = await customerService.updateCustomer(id, validatedData);
+		const customer = await customerService.updateCustomer({ id, data: validatedData });
 		return c.json(customer);
 	}
 );
@@ -57,7 +57,7 @@ customerRouter.delete(
 	zValidator("param", customerParamSchema),
 	async (c) => {
 		const { id } = c.req.valid("param");
-		const customer = await customerService.deleteCustomer(id);
+		const customer = await customerService.deleteCustomer({ id });
 		return c.json({ message: "Customer deleted successfully", customer });
 	}
 );

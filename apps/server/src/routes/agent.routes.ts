@@ -1,11 +1,15 @@
 import { Hono } from "hono";
 import { randomUUID } from "crypto";
 import { AiService } from "../services/ai.service";
+import { CustomerService } from "../services/customer.service";
+import { CustomerRepository } from "../repositories/customer.repository";
 import type { NodeWebSocket } from "@hono/node-ws";
 import type { WSContext } from "hono/ws";
 
 const agentRouter = new Hono();
-const aiService = new AiService();
+const customerRepository = new CustomerRepository();
+const customerService = new CustomerService(customerRepository);
+const aiService = new AiService([customerService]);
 
 const connectionIds = new WeakMap<WSContext, string>();
 
