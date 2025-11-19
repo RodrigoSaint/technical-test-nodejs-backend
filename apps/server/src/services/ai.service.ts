@@ -88,8 +88,9 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
         const lastMessage = messages.at(-1);
 
         const isAgentCallingTools = lastMessage && "tool_calls" in lastMessage && Array.isArray(lastMessage.tool_calls) && lastMessage.tool_calls.length > 0
-
+        
         if (isAgentCallingTools) {
+            console.log(lastMessage["tool_calls"])
             return "toolNode";
         }
 
@@ -100,9 +101,8 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
 
     private async sendMessageToLLM(state: typeof MessagesAnnotation.State) {
         let messages = state.messages;
-        const hasSystemMessage = messages.some(msg => SystemMessage.isInstance(msg));
 
-        if (!hasSystemMessage) {
+        if (messages.length === 0) {
             console.log('Adding system message to conversation');
             messages = [
                 { role: "system", content: this.systemMessage } as any,
