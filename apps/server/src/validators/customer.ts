@@ -16,6 +16,14 @@ export const customerParamSchema = z.object({
 	id: z.string().regex(/^\d+$/, "Invalid customer ID").transform(Number),
 });
 
+export const getAllCustomersSchema = z.object({
+	page: z.number().int().positive().default(1),
+	limit: z.number().int().positive().max(100).default(10),
+	name: z.string().optional(),
+	email: z.string().optional(),
+});
+
 export type CreateCustomerInput = z.infer<typeof createCustomerSchema>;
 export type UpdateCustomerInput = z.infer<typeof updateCustomerSchema>;
 export type CustomerParam = z.infer<typeof customerParamSchema>;
+export type GetAllCustomersInput = z.infer<typeof getAllCustomersSchema>;

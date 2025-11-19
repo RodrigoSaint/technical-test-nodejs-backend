@@ -1,11 +1,29 @@
 import { db } from "@techinical-test-nodejs-backend/db";
 import { customerTable } from "@techinical-test-nodejs-backend/db/schema";
-import { eq } from "drizzle-orm";
-import type { CreateCustomerInput, UpdateCustomerInput } from "../validators/customer";
+import { eq, ilike, and } from "drizzle-orm";
+import type { CreateCustomerInput, UpdateCustomerInput, GetAllCustomersInput } from "../validators/customer";
 
 export class CustomerRepository {
-	async findAll() {
-		return await db.select().from(customerTable);
+	async findAll(params?: GetAllCustomersInput) {
+		const { page = 1, limit = 10, name, email } = params || {};
+
+		const conditions = [];
+		if (name) {
+			conditions.push(ilike(customerTable.name, `%${name}%`));
+		}
+		if (email) {
+			conditions.push(ilike(customerTable.email, `%${email}%`));
+		}
+
+		const offset = (page - 1) * limit;
+
+		let query = db.select().from(customerTable);
+
+		if (conditions.length > 0) {
+			query = query.where(and(...conditions));
+		}
+
+		return query.limit(limit).offset(offset);
 	}
 
 	async findById(id: number) {

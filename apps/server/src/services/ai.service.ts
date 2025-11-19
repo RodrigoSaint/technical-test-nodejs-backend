@@ -33,12 +33,14 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
 
     constructor(services: any[]) {
         this.model = new ChatOpenAI({
-            model: "meta-llama/Llama-3.3-70B-Instruct",
+            // model: "meta-llama/Llama-3.3-70B-Instruct",
+            model: "gpt-4",
             temperature: 0,
             streaming: true,
             configuration: {
-                baseURL: "https://api.studio.nebius.com/v1/",
-                apiKey: process.env.NEBIUS_API_KEY,
+                // baseURL: "https://api.studio.nebius.com/v1/",
+                // apiKey: process.env.NEBIUS_API_KEY,
+                apiKey: process.env.OPENAI_API_KEY
             }
         });
 

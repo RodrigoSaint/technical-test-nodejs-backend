@@ -2,6 +2,7 @@ import { CustomerRepository } from "../repositories/customer.repository";
 import type {
 	CreateCustomerInput,
 	UpdateCustomerInput,
+	GetAllCustomersInput,
 } from "../validators/customer";
 import { NotFoundError } from "../errors/app-errors";
 import { RegisterTool } from "@/utils/register-tool";
@@ -9,15 +10,19 @@ import {
 	createCustomerSchema,
 	customerParamSchema,
 	updateCustomerSchema,
+	getAllCustomersSchema,
 } from "../validators/customer";
 import z from "zod";
 
 export class CustomerService {
 	constructor(private readonly customerRepository: CustomerRepository) {}
 
-	@RegisterTool({ description: "Retrieves all customers from the database" })
-	async getAllCustomers() {
-		return await this.customerRepository.findAll();
+	@RegisterTool({
+		description: "Retrieves all customers from the database with pagination and optional filters by name and email",
+		schema: getAllCustomersSchema,
+	})
+	async getAllCustomers(params: GetAllCustomersInput) {
+		return this.customerRepository.findAll(params);
 	}
 
 	@RegisterTool({
@@ -36,7 +41,7 @@ export class CustomerService {
 		schema: createCustomerSchema,
 	})
 	async createCustomer(data: CreateCustomerInput) {
-		return await this.customerRepository.create(data);
+		return this.customerRepository.create(data);
 	}
 
 	@RegisterTool({

@@ -5,11 +5,19 @@ import { CustomerService } from "../services/customer.service";
 import { CustomerRepository } from "../repositories/customer.repository";
 import type { NodeWebSocket } from "@hono/node-ws";
 import type { WSContext } from "hono/ws";
+import { OrderRepository } from "@/repositories/order.repository";
+import { OrderService } from "@/services/order.service";
+import { AddressService } from "@/services/address.service";
+import { AddressRepository } from "@/repositories/address.repository";
 
 const agentRouter = new Hono();
 const customerRepository = new CustomerRepository();
 const customerService = new CustomerService(customerRepository);
-const aiService = new AiService([customerService]);
+
+const orderService = new OrderService(new OrderRepository())
+const addressService = new AddressService(new AddressRepository())
+
+const aiService = new AiService([customerService, orderService, addressService]);
 
 const connectionIds = new WeakMap<WSContext, string>();
 
@@ -34,7 +42,7 @@ const setAgentWebSocket = (
 
 				try {
 					const message = event.data.toString();
-					const stream = await aiService.stream(
+					const stream = aiService.stream(
 						message,
 						connectionId!,
 					);
