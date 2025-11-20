@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
+    "build:docker": "docker build -f apps/server/Dockerfile -t server-app .",
     "check-types": "turbo check-types",
     "test": "vitest",
     "test:ui": "vitest --ui",
