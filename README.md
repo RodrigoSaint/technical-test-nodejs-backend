@@ -16,4 +16,9 @@
 3. Run `docker compose up -d` to setup the database. The migration will run automatically.
 4. Run `npm run dev` and the application should start. If there is a .env 
 5. The `API_KEY` secret is compared against `X-API-Key` as instructed.
-6. To test it you can either send requests via `Bruno`/`Postman` using the examples on `examples` folder or use the CLI tool available when running `npm run dev` (use the arrows to change to it and press i to interact)
+6. To test it you can either send requests via `Postman` using the examples on `examples` folder or use the CLI tool available when running `npm run dev` (use the arrows to change to it and press i to interact)
+
+## Improvements
+- Add tests to check the LLM behaves
+- Fix some types that were a bit complicated to handle (eg. CompiledStateGraph)
+- Document API with swagger

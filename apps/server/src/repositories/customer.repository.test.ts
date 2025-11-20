@@ -38,7 +38,8 @@ describe('CustomerRepository', () => {
 			const mockOffset = vi.fn().mockResolvedValue(mockCustomers);
 			const mockLimit = vi.fn().mockReturnValue({ offset: mockOffset });
 			const mockFrom = vi.fn().mockReturnValue({ limit: mockLimit });
-			mockDb.select.mockReturnValue({ from: mockFrom });
+			const mockCountFrom = vi.fn().mockResolvedValue([{ count: 2 }]);
+			mockDb.select.mockReturnValueOnce({ from: mockFrom }).mockReturnValueOnce({ from: mockCountFrom });
 
 			const result = await repository.findAll();
 
@@ -46,7 +47,13 @@ describe('CustomerRepository', () => {
 			expect(mockFrom).toHaveBeenCalledWith(customerTable);
 			expect(mockLimit).toHaveBeenCalledWith(10);
 			expect(mockOffset).toHaveBeenCalledWith(0);
-			expect(result).toEqual(mockCustomers);
+			expect(result).toEqual({
+				items: mockCustomers,
+				total: 2,
+				page: 1,
+				totalPages: 1,
+				limit: 10,
+			});
 		});
 
 		it('should return customers with custom pagination', async () => {
@@ -59,13 +66,20 @@ describe('CustomerRepository', () => {
 			const mockOffset = vi.fn().mockResolvedValue(mockCustomers);
 			const mockLimit = vi.fn().mockReturnValue({ offset: mockOffset });
 			const mockFrom = vi.fn().mockReturnValue({ limit: mockLimit });
-			mockDb.select.mockReturnValue({ from: mockFrom });
+			const mockCountFrom = vi.fn().mockResolvedValue([{ count: 10 }]);
+			mockDb.select.mockReturnValueOnce({ from: mockFrom }).mockReturnValueOnce({ from: mockCountFrom });
 
 			const result = await repository.findAll(params);
 
 			expect(mockLimit).toHaveBeenCalledWith(5);
 			expect(mockOffset).toHaveBeenCalledWith(5);
-			expect(result).toEqual(mockCustomers);
+			expect(result).toEqual({
+				items: mockCustomers,
+				total: 10,
+				page: 2,
+				totalPages: 2,
+				limit: 5,
+			});
 		});
 
 		it('should filter customers by name', async () => {
@@ -79,12 +93,20 @@ describe('CustomerRepository', () => {
 			const mockLimit = vi.fn().mockReturnValue({ offset: mockOffset });
 			const mockWhere = vi.fn().mockReturnValue({ limit: mockLimit });
 			const mockFrom = vi.fn().mockReturnValue({ where: mockWhere });
-			mockDb.select.mockReturnValue({ from: mockFrom });
+			const mockCountWhere = vi.fn().mockResolvedValue([{ count: 1 }]);
+			const mockCountFrom = vi.fn().mockReturnValue({ where: mockCountWhere });
+			mockDb.select.mockReturnValueOnce({ from: mockFrom }).mockReturnValueOnce({ from: mockCountFrom });
 
 			const result = await repository.findAll(params);
 
 			expect(mockWhere).toHaveBeenCalled();
-			expect(result).toEqual(mockCustomers);
+			expect(result).toEqual({
+				items: mockCustomers,
+				total: 1,
+				page: 1,
+				totalPages: 1,
+				limit: 10,
+			});
 		});
 
 		it('should filter customers by email', async () => {
@@ -98,12 +120,20 @@ describe('CustomerRepository', () => {
 			const mockLimit = vi.fn().mockReturnValue({ offset: mockOffset });
 			const mockWhere = vi.fn().mockReturnValue({ limit: mockLimit });
 			const mockFrom = vi.fn().mockReturnValue({ where: mockWhere });
-			mockDb.select.mockReturnValue({ from: mockFrom });
+			const mockCountWhere = vi.fn().mockResolvedValue([{ count: 1 }]);
+			const mockCountFrom = vi.fn().mockReturnValue({ where: mockCountWhere });
+			mockDb.select.mockReturnValueOnce({ from: mockFrom }).mockReturnValueOnce({ from: mockCountFrom });
 
 			const result = await repository.findAll(params);
 
 			expect(mockWhere).toHaveBeenCalled();
-			expect(result).toEqual(mockCustomers);
+			expect(result).toEqual({
+				items: mockCustomers,
+				total: 1,
+				page: 1,
+				totalPages: 1,
+				limit: 10,
+			});
 		});
 
 		it('should filter customers by both name and email', async () => {
@@ -117,12 +147,20 @@ describe('CustomerRepository', () => {
 			const mockLimit = vi.fn().mockReturnValue({ offset: mockOffset });
 			const mockWhere = vi.fn().mockReturnValue({ limit: mockLimit });
 			const mockFrom = vi.fn().mockReturnValue({ where: mockWhere });
-			mockDb.select.mockReturnValue({ from: mockFrom });
+			const mockCountWhere = vi.fn().mockResolvedValue([{ count: 1 }]);
+			const mockCountFrom = vi.fn().mockReturnValue({ where: mockCountWhere });
+			mockDb.select.mockReturnValueOnce({ from: mockFrom }).mockReturnValueOnce({ from: mockCountFrom });
 
 			const result = await repository.findAll(params);
 
 			expect(mockWhere).toHaveBeenCalled();
-			expect(result).toEqual(mockCustomers);
+			expect(result).toEqual({
+				items: mockCustomers,
+				total: 1,
+				page: 1,
+				totalPages: 1,
+				limit: 10,
+			});
 		});
 	});
 

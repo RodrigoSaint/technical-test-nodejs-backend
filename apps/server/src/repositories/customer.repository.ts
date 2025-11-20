@@ -17,30 +17,17 @@ export class CustomerRepository {
 
 		const offset = (page - 1) * limit;
 
-		const query = db.select().from(customerTable).$dynamic();
-		const countQuery = db.select({ count: count() }).from(customerTable).$dynamic();
+		let itemsQuery = db.select().from(customerTable);
+		let countQuery = db.select({ count: count() }).from(customerTable);
 
 		if (conditions.length > 0) {
 			const whereCondition = and(...conditions);
-			const [items, totalResult] = await Promise.all([
-				query.where(whereCondition!).limit(limit).offset(offset),
-				countQuery.where(whereCondition!)
-			]);
-
-			const total = totalResult[0]?.count || 0;
-			const totalPages = Math.ceil(total / limit);
-
-			return {
-				items,
-				total,
-				page,
-				totalPages,
-				limit
-			};
+			itemsQuery = itemsQuery.where(whereCondition!) as typeof itemsQuery;
+			countQuery = countQuery.where(whereCondition!) as typeof countQuery;
 		}
 
 		const [items, totalResult] = await Promise.all([
-			query.limit(limit).offset(offset),
+			itemsQuery.limit(limit).offset(offset),
 			countQuery
 		]);
 
