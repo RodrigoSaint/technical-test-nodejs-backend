@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Chat",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Chat",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "ws://localhost:3000/agents/stream",
+          "protocol": "ws",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "agents",
+            "stream"
+          ]
+        },
+        "description": "WebSocket connection for chat agent"
+      },
+      "protocolProfileBehavior": {
+        "disableBodyPruning": true
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Send message after connection",
+              "pm.sendRequest({",
+              "  url: 'ws://localhost:3000/agents/stream',",
+              "  method: 'WEBSOCKET',",
+              "  body: {",
+              "    mode: 'raw',",
+              "    raw: JSON.stringify({\"message\": \"Create a user called Bob with the email bob@gmail.com\"})",
+              "  }",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ]
+    }
+  ]
+}

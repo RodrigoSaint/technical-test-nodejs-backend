@@ -1,0 +1,28 @@
+{
+  "name": "cli",
+  "version": "1.0.0",
+  "main": "src/index.ts",
+  "type": "module",
+  "bin": {
+    "agent-cli": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check-types": "tsc -b",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "enquirer": "^2.4.1",
+    "ws": "^8.18.3"
+  },
+  "devDependencies": {
+    "@techinical-test-nodejs-backend/config": "*",
+    "@types/node": "^22.13.11",
+    "@types/ws": "^8.18.1",
+    "tsdown": "^0.15.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.2"
+  }
+}
