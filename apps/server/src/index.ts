@@ -6,6 +6,7 @@ import { createNodeWebSocket } from "@hono/node-ws";
 import { customerRouter } from "./routes/customer.routes";
 import { agentRouter, setAgentWebSocket } from "./routes/agent.routes";
 import { validateEnvVariables } from "./utils/dependencies";
+import winstonLogger from "./utils/logger";
 
 validateEnvVariables();
 
@@ -28,7 +29,7 @@ const server = serve(
 		port: 3000,
 	},
 	(info) => {
-		console.log(`Server is running on http://localhost:${info.port}`);
+		winstonLogger.info(`Server is running on http://localhost:${info.port}`);
 	},
 );
 

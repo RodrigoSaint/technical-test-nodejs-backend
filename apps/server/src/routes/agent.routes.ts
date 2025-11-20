@@ -9,6 +9,7 @@ import { OrderRepository } from "@/repositories/order.repository";
 import { OrderService } from "@/services/order.service";
 import { AddressService } from "@/services/address.service";
 import { AddressRepository } from "@/repositories/address.repository";
+import logger from "../utils/logger";
 
 const agentRouter = new Hono();
 const customerRepository = new CustomerRepository();
@@ -31,11 +32,11 @@ const setAgentWebSocket = (
 			onOpen: (_event, ws) => {
 				const connectionId = randomUUID();
 				connectionIds.set(ws, connectionId);
-				console.log(`WebSocket connection opened: ${connectionId}`);
+				logger.info(`WebSocket connection opened: ${connectionId}`);
 			},
 			onMessage: async (event, ws) => {
 				const connectionId = connectionIds.get(ws);
-				console.log(
+				logger.debug(
 					`Message from ${connectionId}:`,
 					event.data.toString().substring(0, 50),
 				);
@@ -77,12 +78,12 @@ const setAgentWebSocket = (
 			},
 			onClose: (_event, ws) => {
 				const connectionId = connectionIds.get(ws);
-				console.log(`WebSocket connection closed: ${connectionId}`);
+				logger.info(`WebSocket connection closed: ${connectionId}`);
 				connectionIds.delete(ws);
 			},
 			onError: (event, ws) => {
 				const connectionId = connectionIds.get(ws);
-				console.error(`WebSocket error on ${connectionId}:`, event);
+				logger.error(`WebSocket error on ${connectionId}:`, event);
 			},
 		})),
 	);

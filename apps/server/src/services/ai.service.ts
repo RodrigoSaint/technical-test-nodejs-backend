@@ -4,6 +4,7 @@ import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { DynamicStructuredTool } from "@langchain/core/tools";
 import { getAllToolsMetadata } from "../utils/register-tool";
 import { SystemMessage } from "@langchain/core/messages";
+import logger from "../utils/logger";
 
 export class AiService {
     model: ChatOpenAI;
@@ -90,13 +91,13 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
         const lastMessage = messages.at(-1);
 
         const isAgentCallingTools = lastMessage && "tool_calls" in lastMessage && Array.isArray(lastMessage.tool_calls) && lastMessage.tool_calls.length > 0
-        
+
         if (isAgentCallingTools) {
-            console.log(lastMessage["tool_calls"])
+            logger.debug('Tool calls:', lastMessage["tool_calls"])
             return "toolNode";
         }
 
-        console.log('No tool calls, ending conversation turn');
+        logger.debug('No tool calls, ending conversation turn');
         return "__end__";
     }
 
