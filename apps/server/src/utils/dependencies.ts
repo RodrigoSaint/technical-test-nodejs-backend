@@ -7,6 +7,7 @@ const envSchema = z.object({
 	DB_USER: z.string().min(1, "DB_USER is required"),
 	DB_PASS: z.string().min(1, "DB_PASS is required"),
 	NEBIUS_API_KEY: z.string().min(1, "NEBIUS_API_KEY is required"),
+	API_KEY: z.string().min(1, "API_KEY is required"),
 });
 
 export const validateEnvVariables = (): void => {

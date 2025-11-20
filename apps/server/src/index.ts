@@ -7,6 +7,7 @@ import { customerRouter } from "./routes/customer.routes";
 import { agentRouter, setAgentWebSocket } from "./routes/agent.routes";
 import { validateEnvVariables } from "./utils/dependencies";
 import winstonLogger from "./utils/logger";
+import { apiKeyMiddleware } from "./middleware/api-key.middleware";
 
 validateEnvVariables();
 
@@ -17,6 +18,9 @@ const socket = createNodeWebSocket({ app });
 app.use(logger());
 
 app.get("/healthcheck", (c) => c.text("OK"));
+
+// Apply API key middleware to all routes except healthcheck
+app.use("*", apiKeyMiddleware);
 
 app.route("/customers", customerRouter);
 app.route("/agents", agentRouter);

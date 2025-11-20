@@ -1,10 +1,17 @@
 import { ChatOpenAI } from "@langchain/openai";
-import { StateGraph, MessagesAnnotation, START, END, MemorySaver } from "@langchain/langgraph"
+import {
+    END,
+    MemorySaver,
+    MessagesAnnotation,
+    START,
+    StateGraph,
+} from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import { DynamicStructuredTool } from "@langchain/core/tools";
 import { getAllToolsMetadata } from "../utils/register-tool";
 import { SystemMessage } from "@langchain/core/messages";
 import logger from "../utils/logger";
+
 
 export class AiService {
     model: ChatOpenAI;
@@ -34,18 +41,18 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
 
     constructor(services: any[]) {
         this.model = new ChatOpenAI({
-            // model: "meta-llama/Llama-3.3-70B-Instruct",
-            model: "gpt-4",
+            model: "meta-llama/Llama-3.3-70B-Instruct",
+            //model: "gpt-4",
             temperature: 0,
             streaming: true,
             configuration: {
-                // baseURL: "https://api.studio.nebius.com/v1/",
-                // apiKey: process.env.NEBIUS_API_KEY,
-                apiKey: process.env.OPENAI_API_KEY
-            }
+                baseURL: "https://api.studio.nebius.com/v1/",
+                apiKey: process.env.NEBIUS_API_KEY,
+                //apiKey: process.env.OPENAI_API_KEY,
+            },
         });
 
-        const tools = this.registerToolsFromServices(services);
+        const tools = this.registerToolsFromServices(services)
         // TODO: Handle types
         this.model = this.model.bindTools(tools);
         const toolNode = new ToolNode(tools);
@@ -55,25 +62,34 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
             .addNode("llm_call", this.sendMessageToLLM.bind(this))
             .addNode("toolNode", toolNode)
             .addEdge(START, "llm_call")
-            .addConditionalEdges("llm_call", this.shouldContinue, ["toolNode", END])
+            .addConditionalEdges("llm_call", this.shouldContinue, [
+                "toolNode",
+                END,
+            ])
             .addEdge("toolNode", "llm_call")
-            .compile({ checkpointer })
+            .compile({ checkpointer });
     }
 
     private registerToolsFromServices(services: any[]) {
-        return services.flatMap(service => { 
+        return services.flatMap((service) => {
             const toolsMetadata = getAllToolsMetadata(service.constructor);
 
-            return toolsMetadata.map(metadata => new DynamicStructuredTool({
-                description: metadata.description,
-                name: metadata.methodName,
-                schema: metadata.schema,
-                async func(input) {
-                    const result = await service[metadata.methodName](input);
-                    return typeof result === 'string' ? result : JSON.stringify(result, null, 2);
-                }
-            }))
-        })
+            return toolsMetadata.map((metadata) =>
+                new DynamicStructuredTool({
+                    description: metadata.description,
+                    name: metadata.methodName,
+                    schema: metadata.schema,
+                    async func(input) {
+                        const result = await service[metadata.methodName](
+                            input,
+                        );
+                        return typeof result === "string"
+                            ? result
+                            : JSON.stringify(result, null, 2);
+                    },
+                })
+            );
+        });
     }
 
     stream(message: string, threadId: string) {
@@ -81,8 +97,8 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
             { messages: [{ role: "user", content: message }] },
             {
                 configurable: { thread_id: threadId },
-                version: "v2"
-            }
+                version: "v2",
+            },
         );
     }
 
@@ -90,25 +106,25 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
         const messages = state.messages;
         const lastMessage = messages.at(-1);
 
-        const isAgentCallingTools = lastMessage && "tool_calls" in lastMessage && Array.isArray(lastMessage.tool_calls) && lastMessage.tool_calls.length > 0
+        const isAgentCallingTools = lastMessage &&
+            "tool_calls" in lastMessage &&
+            Array.isArray(lastMessage.tool_calls) &&
+            lastMessage.tool_calls.length > 0;
 
         if (isAgentCallingTools) {
-            logger.debug('Tool calls:', lastMessage["tool_calls"])
+            logger.info("Tool calls:", { toolCalls: lastMessage["tool_calls"] });
             return "toolNode";
         }
 
-        logger.debug('No tool calls, ending conversation turn');
+        logger.info("No tool calls, ending conversation turn");
         return "__end__";
     }
 
-
     private async sendMessageToLLM(state: typeof MessagesAnnotation.State) {
- 
-
         const response = await this.model.invoke([
-                new SystemMessage(this.systemMessage),
-                ...state.messages
-            ]);
+            new SystemMessage(this.systemMessage),
+            ...state.messages,
+        ]);
 
         return { messages: [response] };
     }

@@ -10,6 +10,7 @@ import { OrderService } from "@/services/order.service";
 import { AddressService } from "@/services/address.service";
 import { AddressRepository } from "@/repositories/address.repository";
 import logger from "../utils/logger";
+import { SqlService } from "@/services/sql.service";
 
 const agentRouter = new Hono();
 const customerRepository = new CustomerRepository();
@@ -18,7 +19,9 @@ const customerService = new CustomerService(customerRepository);
 const orderService = new OrderService(new OrderRepository())
 const addressService = new AddressService(new AddressRepository())
 
-const aiService = new AiService([customerService, orderService, addressService]);
+const sqlService = new SqlService()
+
+const aiService = new AiService([customerService, orderService, addressService, sqlService]);
 
 const connectionIds = new WeakMap<WSContext, string>();
 

@@ -3,11 +3,22 @@ import winston from 'winston';
 const { combine, timestamp, printf, colorize, errors } = winston.format;
 
 // Custom format for log messages
-const logFormat = printf(({ level, message, timestamp, stack }) => {
-	if (stack) {
-		return `${timestamp} [${level}]: ${message}\n${stack}`;
+const logFormat = printf(({ level, message, timestamp, stack, ...metadata }) => {
+	// Filter out internal winston properties
+	const { level: _, message: __, timestamp: ___, ...additionalData } = metadata;
+	const hasMetadata = Object.keys(additionalData).length > 0;
+
+	let logMessage = `${timestamp} [${level}]: ${message}`;
+
+	if (hasMetadata) {
+		logMessage += ` ${JSON.stringify(additionalData, null, 2)}`;
 	}
-	return `${timestamp} [${level}]: ${message}`;
+
+	if (stack) {
+		logMessage += `\n${stack}`;
+	}
+
+	return logMessage;
 });
 
 // Create the logger instance
