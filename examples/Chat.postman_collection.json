@@ -1,50 +1,179 @@
 {
   "info": {
-    "name": "Chat",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "name": "API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "API collection for Customer management and Chat WebSocket"
   },
   "item": [
     {
-      "name": "Chat",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": {
-          "raw": "ws://localhost:3000/agents/stream",
-          "protocol": "ws",
-          "host": [
-            "localhost"
-          ],
-          "port": "3000",
-          "path": [
-            "agents",
-            "stream"
-          ]
-        },
-        "description": "WebSocket connection for chat agent"
-      },
-      "protocolProfileBehavior": {
-        "disableBodyPruning": true
-      },
-      "event": [
+      "name": "Customers",
+      "item": [
         {
-          "listen": "test",
-          "script": {
-            "exec": [
-              "// Send message after connection",
-              "pm.sendRequest({",
-              "  url: 'ws://localhost:3000/agents/stream',",
-              "  method: 'WEBSOCKET',",
-              "  body: {",
-              "    mode: 'raw',",
-              "    raw: JSON.stringify({\"message\": \"Create a user called Bob with the email bob@gmail.com\"})",
-              "  }",
-              "});"
+          "name": "Get All Customers",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/customers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "customers"
+              ]
+            },
+            "description": "Retrieve all customers from the database"
+          }
+        },
+        {
+          "name": "Get Customer by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/customers/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "customers",
+                "1"
+              ]
+            },
+            "description": "Retrieve a specific customer by ID"
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
-            "type": "text/javascript"
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob\",\n  \"email\": \"bob@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/customers",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "customers"
+              ]
+            },
+            "description": "Create a new customer. Required fields: name (1-100 chars), email (valid email, max 100 chars)"
+          }
+        },
+        {
+          "name": "Update Customer",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Smith\",\n  \"email\": \"bob.smith@gmail.com\"\n}"
+            },
+            "url": {
+              "raw": "http://localhost:3000/customers/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "customers",
+                "1"
+              ]
+            },
+            "description": "Update an existing customer. At least one field (name or email) must be provided"
+          }
+        },
+        {
+          "name": "Delete Customer",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "http://localhost:3000/customers/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "customers",
+                "1"
+              ]
+            },
+            "description": "Delete a customer by ID"
           }
         }
-      ]
+      ],
+      "description": "Customer CRUD operations"
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "Stream Chat",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "ws://localhost:3000/agents/stream",
+              "protocol": "ws",
+              "host": [
+                "localhost"
+              ],
+              "port": "3000",
+              "path": [
+                "agents",
+                "stream"
+              ]
+            },
+            "description": "WebSocket connection for chat agent. After connecting, send: {\"message\": \"Create a user called Bob with the email bob@gmail.com\"}"
+          },
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Example message to send after connection:",
+                  "// {\"message\": \"Create a user called Bob with the email bob@gmail.com\"}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ],
+      "description": "WebSocket chat agent endpoints"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "type": "string"
     }
   ]
 }

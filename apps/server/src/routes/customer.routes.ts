@@ -7,13 +7,10 @@ import {
 	updateCustomerSchema,
 	customerParamSchema,
 } from "../validators/customer";
-import { errorHandler } from "../utils/error-handler";
 
 const customerRouter = new Hono();
 const customerRepository = new CustomerRepository();
 const customerService = new CustomerService(customerRepository);
-
-customerRouter.use("*", errorHandler);
 
 customerRouter.get("/", async (c) => {
 	const customers = await customerService.getAllCustomers();
@@ -58,7 +55,7 @@ customerRouter.delete(
 	async (c) => {
 		const { id } = c.req.valid("param");
 		const customer = await customerService.deleteCustomer({ id });
-		return c.json({ message: "Customer deleted successfully", customer });
+		return c.json(customer);
 	}
 );
 

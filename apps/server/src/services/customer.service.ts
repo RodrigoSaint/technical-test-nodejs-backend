@@ -21,7 +21,7 @@ export class CustomerService {
 		description: "Retrieves all customers from the database with pagination and optional filters by name and email",
 		schema: getAllCustomersSchema,
 	})
-	async getAllCustomers(params: GetAllCustomersInput) {
+	async getAllCustomers(params?: GetAllCustomersInput) {
 		return this.customerRepository.findAll(params);
 	}
 

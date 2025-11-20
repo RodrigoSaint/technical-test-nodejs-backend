@@ -8,6 +8,7 @@ import { agentRouter, setAgentWebSocket } from "./routes/agent.routes";
 import { validateEnvVariables } from "./utils/dependencies";
 import winstonLogger from "./utils/logger";
 import { apiKeyMiddleware } from "./middleware/api-key.middleware";
+import { errorHandlerMiddleware } from "./middleware/error-handler.middleware";
 
 validateEnvVariables();
 
@@ -24,6 +25,8 @@ app.use("*", apiKeyMiddleware);
 
 app.route("/customers", customerRouter);
 app.route("/agents", agentRouter);
+
+app.onError(errorHandlerMiddleware)
 
 setAgentWebSocket(app, socket)
 

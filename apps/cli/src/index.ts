@@ -3,11 +3,11 @@ import "dotenv/config";
 import WebSocket from "ws";
 import enquirer from "enquirer";
 
-const WS_URL = process.env.WS_URL 
-const API_KEY = process.env.API_KEY
+const WS_URL = process.env.WS_URL;
+const API_KEY = process.env.API_KEY;
 const INITIAL_DELAY_MS = 3000;
 
-if(!WS_URL || !API_KEY) throw new Error("The env variables WS_URL API_KEY were not defined")
+if (!WS_URL || !API_KEY) throw new Error("The env variables WS_URL API_KEY were not defined");
 
 interface AnswerChunkMessage {
 	type: "answerChunk";
@@ -42,7 +42,7 @@ class AgentCLI {
 				headers["X-API-Key"] = API_KEY;
 			}
 
-			this.ws = new WebSocket(WS_URL, { headers });
+			this.ws = new WebSocket(WS_URL!, { headers });
 
 			const connectionTimeout = setTimeout(() => {
 				if (this.ws?.readyState !== WebSocket.OPEN) {

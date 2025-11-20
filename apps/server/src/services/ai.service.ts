@@ -14,8 +14,7 @@ import logger from "../utils/logger";
 
 
 export class AiService {
-    model: ChatOpenAI;
-    // TODO: Handle types
+    model: any;
     graph;
 
     private readonly systemMessage = `
@@ -53,7 +52,6 @@ Be helpful, polite and concise. When you need data, use the appropriate tools. W
         });
 
         const tools = this.registerToolsFromServices(services)
-        // TODO: Handle types
         this.model = this.model.bindTools(tools);
         const toolNode = new ToolNode(tools);
         const checkpointer = new MemorySaver();
