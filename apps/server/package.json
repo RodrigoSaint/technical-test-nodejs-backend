@@ -18,7 +18,7 @@
     "@techinical-test-nodejs-backend/db": "*",
     "dotenv": "^17.2.2",
     "hono": "^4.8.2",
-    "langchain": "^1.0.6",
+    "langchain": "^1.2.3",
     "openai": "^6.9.1",
     "typeorm": "^0.3.27",
     "winston": "^3.18.3",
